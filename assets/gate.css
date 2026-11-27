@@ -27,10 +27,10 @@ body.locked > :not(#gate) {
 
 .gate-card {
   width: 100%;
-  max-width: 440px;
-  padding: 36px 32px 32px;
+  max-width: 448px;
+  padding: 36px 30px 32px;
   background: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.92);
   border-radius: 28px;
   box-shadow: 0 28px 60px -36px rgba(12, 34, 54, 0.28), 0 4px 16px rgba(29, 43, 58, 0.05);
   text-align: center;
@@ -70,9 +70,9 @@ body.locked > :not(#gate) {
 
 .gate-sub {
   margin: 0 0 24px;
-  font-size: 14px;
+  font-size: 13.5px;
   color: #5a6b7e;
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
 .gate-form {
@@ -97,7 +97,7 @@ body.locked > :not(#gate) {
   border-radius: 999px;
   background: #f8fbfe;
   color: #1d2b3a;
-  font-size: 15px;
+  font-size: 16px;
   font-family: inherit;
   transition: border-color 0.15s ease, background 0.15s ease;
 }

@@ -2,8 +2,9 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ZSAD研究 · athebear</title>
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css" />
   <meta name="robots" content="noindex,nofollow" />
   <link rel="stylesheet" href="assets/style.css" />
   <link rel="stylesheet" href="assets/gate.css" />
@@ -11,9 +12,9 @@
 <body class="locked">
   <div id="gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
     <div class="gate-card">
-      <div class="gate-kicker">athebear · 私密研究笔记</div>
+      <div class="gate-kicker">athebear · 学术综述与课题研究</div>
       <h1 id="gate-title" class="gate-title"><span class="gate-serif">ZSAD</span> <span class="gate-sans">研究</span></h1>
-      <p class="gate-sub">零样本工业视觉异常检测 · 开题文献速通手册</p>
+      <p class="gate-sub">工业视觉异常检测全景综述 · 硕士论文开题报告 · 核心文献深度精读</p>
       <form id="gate-form" class="gate-form" autocomplete="off">
         <div class="gate-row">
           <input id="gate-pw" class="gate-input" type="password" placeholder="输入访问密码" aria-label="访问密码" required />
@@ -27,42 +28,89 @@
       </form>
     </div>
   </div>
-  <!-- 顶部毛玻璃导航（博客同款） -->
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <!-- 顶部毛玻璃导航 -->
   <header class="site-nav">
     <div class="nav-inner">
       <a href="#/" class="nav-brand">
         <span class="brand-dot" aria-hidden="true"></span>
-        <span>athebear <small class="brand-sub">· ZSAD</small></span>
+        <span>athebear <small class="brand-sub">· ZSAD研究</small></span>
       </a>
-      <nav class="nav-links" aria-label="主导航">
+      <nav class="nav-links" id="nav-links" aria-label="主导航">
         <a href="#/" data-nav="home">总览</a>
+        <a href="#/survey" data-nav="survey">文献综述</a>
+        <a href="#/proposal" data-nav="proposal">开题报告</a>
+        <a href="#/deep" data-nav="deep">Paper精读</a>
         <a href="#/datasets" data-nav="datasets">数据集图鉴</a>
         <a href="#/matrix" data-nav="matrix">方法×数据集</a>
-        <a href="#/slides" data-nav="slides">讲稿</a>
-        <a href="#/quiz" data-nav="quiz">自测</a>
-        <a href="#/glossary" data-nav="glossary">术语</a>
-        <a href="#/aig" data-nav="aig">AIG 附录</a>
+        <a href="#/hub" data-nav="hub">全库与工具</a>
       </nav>
-      <div class="nav-search">
-        <input type="search" id="global-search" placeholder="搜论文 / 数据集 (/)" autocomplete="off" />
-        <div class="search-dropdown" id="search-dropdown" hidden></div>
+      <div class="nav-actions">
+        <div class="nav-search">
+          <input type="search" id="global-search" placeholder="搜综述 / 论文 (/)" autocomplete="off" />
+          <div class="search-dropdown" id="search-dropdown" hidden></div>
+        </div>
+        <button class="font-btn" id="font-toggle-btn" type="button" title="切换正文字号">Aa</button>
       </div>
-      <button class="nav-menu-btn" id="nav-menu-btn" aria-label="菜单">目录</button>
     </div>
   </header>
 
   <main id="app-root" class="app-root" tabindex="-1">
-    <noscript>请启用 JavaScript 以浏览 ZSAD 开题速通手册。</noscript>
+    <noscript>请启用 JavaScript 以浏览 ZSAD研究。</noscript>
   </main>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>BUAA 软件工程硕士开题速通 · 零样本工业视觉异常检测 (ZSAD)</span>
-      <span id="footer-stats">118 篇文献 · 34 篇 ★ 精讲 · 11 个基准图鉴</span>
+      <span>ZSAD研究 · 开放工业场景零样本视觉异常检测综述、开题与精读</span>
+      <span id="footer-stats">2 篇综述 · 开题报告全文 · 34 篇深度精读 · 118 篇文献库</span>
     </div>
   </footer>
 
-  <!-- 博客同款深色模糊 Lightbox -->
+  <!-- 手机端底部固定五栏导航（单手拇指触达） -->
+  <nav class="mobile-tabbar" id="mobile-tabbar" aria-label="移动端主导航">
+    <a href="#/" class="m-tab" data-mnav="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+      <span>总览</span>
+    </a>
+    <a href="#/survey" class="m-tab" data-mnav="survey">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+      <span>综述</span>
+    </a>
+    <a href="#/proposal" class="m-tab" data-mnav="proposal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 3h6l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h3z"/><path d="M9 12h6M9 16h6M9 8h2"/></svg>
+      <span>开题</span>
+    </a>
+    <a href="#/deep" class="m-tab" data-mnav="deep">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8-4.3-4.1 5.9-.9L12 3z"/></svg>
+      <span>Paper精读</span>
+    </a>
+    <a href="#/hub" class="m-tab" data-mnav="hub">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>图鉴·全库</span>
+    </a>
+  </nav>
+
+  <!-- 移动端/窄屏章节目录抽屉 (Bottom Sheet TOC) -->
+  <button class="toc-fab" id="toc-fab" type="button" hidden>☰ 目录</button>
+  <div class="toc-backdrop" id="toc-backdrop" hidden></div>
+  <aside class="toc-sheet" id="toc-sheet" aria-label="章节快速跳转" hidden>
+    <div class="toc-sheet-head">
+      <strong id="toc-sheet-title">本文目录</strong>
+      <button class="toc-sheet-close" id="toc-sheet-close" type="button" aria-label="关闭目录">✕</button>
+    </div>
+    <div class="toc-sheet-body" id="toc-sheet-body"></div>
+  </aside>
+
+  <!-- 文献引用浮层提示条 (手机端点击 [n] 即看完整文献而不迷路) -->
+  <div class="cite-toast" id="cite-toast" hidden>
+    <div class="cite-toast-inner">
+      <div class="cite-toast-text" id="cite-toast-text"></div>
+      <div class="cite-toast-actions" id="cite-toast-actions"></div>
+    </div>
+  </div>
+
+  <!-- 深色模糊图片放大 Lightbox -->
   <dialog class="lb" id="lightbox" aria-label="图片放大查看">
     <div class="lb-bar">
       <span class="lb-count" id="lb-count">1 / 1</span>
@@ -76,6 +124,8 @@
     <div class="lb-cap" id="lb-cap"></div>
   </dialog>
 
+  <script src="assets/vendor/katex/katex.min.js"></script>
+  <script src="assets/vendor/katex/auto-render.min.js"></script>
   <script src="assets/gate.js"></script>
 </body>
 </html>

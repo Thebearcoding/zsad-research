@@ -49,6 +49,28 @@
     return new Response(stream).text();
   }
 
+  async function decryptOneVault(vault, baseKey) {
+    const aesKey = await crypto.subtle.deriveKey(
+      {
+        name: "PBKDF2",
+        salt: b64ToBytes(vault.salt),
+        iterations: vault.iter,
+        hash: "SHA-256",
+      },
+      baseKey,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["decrypt"]
+    );
+    const plainGz = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: b64ToBytes(vault.iv) },
+      aesKey,
+      b64ToBytes(vault.ct)
+    );
+    const jsonText = await gunzipText(plainGz);
+    return JSON.parse(jsonText);
+  }
+
   function injectScript(code) {
     const s = document.createElement("script");
     s.textContent = code;
@@ -60,9 +82,12 @@
     btn.disabled = true;
     btn.textContent = "解密中…";
     try {
-      const res = await fetch("assets/vault.json", { cache: "no-cache" });
-      if (!res.ok) throw new Error("vault fetch failed");
-      const vault = await res.json();
+      const [resMain, resFigs] = await Promise.all([
+        fetch("assets/vault.json", { cache: "no-cache" }),
+        fetch("assets/vault_figs.json", { cache: "no-cache" }),
+      ]);
+      if (!resMain.ok || !resFigs.ok) throw new Error("vault fetch failed");
+      const [vaultMain, vaultFigs] = await Promise.all([resMain.json(), resFigs.json()]);
 
       const enc = new TextEncoder();
       const baseKey = await crypto.subtle.importKey(
@@ -72,26 +97,18 @@
         false,
         ["deriveKey"]
       );
-      const aesKey = await crypto.subtle.deriveKey(
-        {
-          name: "PBKDF2",
-          salt: b64ToBytes(vault.salt),
-          iterations: vault.iter,
-          hash: "SHA-256",
-        },
-        baseKey,
-        { name: "AES-GCM", length: 256 },
-        false,
-        ["decrypt"]
-      );
 
-      const plainGz = await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv: b64ToBytes(vault.iv) },
-        aesKey,
-        b64ToBytes(vault.ct)
-      );
-      const jsonText = await gunzipText(plainGz);
-      const payload = JSON.parse(jsonText);
+      const [payload, figsMap] = await Promise.all([
+        decryptOneVault(vaultMain, baseKey),
+        decryptOneVault(vaultFigs, baseKey),
+      ]);
+
+      const blobUrls = {};
+      for (const [relPath, b64] of Object.entries(figsMap || {})) {
+        const bytes = b64ToBytes(b64);
+        blobUrls[relPath] = URL.createObjectURL(new Blob([bytes], { type: "image/webp" }));
+      }
+      window.ZSAD_FIG_BLOBS = blobUrls;
 
       savePassword(pw, persist);
       injectScript(payload.data);
