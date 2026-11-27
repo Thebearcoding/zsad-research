@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZSAD研究 · athebear</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="stylesheet" href="assets/gate.css" />
+</head>
+<body class="locked">
+  <div id="gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+    <div class="gate-card">
+      <div class="gate-kicker">athebear · 私密研究笔记</div>
+      <h1 id="gate-title" class="gate-title"><span class="gate-serif">ZSAD</span> <span class="gate-sans">研究</span></h1>
+      <p class="gate-sub">零样本工业视觉异常检测 · 开题文献速通手册</p>
+      <form id="gate-form" class="gate-form" autocomplete="off">
+        <div class="gate-row">
+          <input id="gate-pw" class="gate-input" type="password" placeholder="输入访问密码" aria-label="访问密码" required />
+          <button id="gate-submit" class="gate-btn" type="submit">进入</button>
+        </div>
+        <label class="gate-remember">
+          <input id="gate-remember" type="checkbox" />
+          <span>在此设备上记住密码</span>
+        </label>
+        <p id="gate-err" class="gate-err" hidden>密码不对，再试一次</p>
+      </form>
+    </div>
+  </div>
+  <!-- 顶部毛玻璃导航（博客同款） -->
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a href="#/" class="nav-brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>athebear <small class="brand-sub">· ZSAD</small></span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#/" data-nav="home">总览</a>
+        <a href="#/datasets" data-nav="datasets">数据集图鉴</a>
+        <a href="#/matrix" data-nav="matrix">方法×数据集</a>
+        <a href="#/slides" data-nav="slides">讲稿</a>
+        <a href="#/quiz" data-nav="quiz">自测</a>
+        <a href="#/glossary" data-nav="glossary">术语</a>
+        <a href="#/aig" data-nav="aig">AIG 附录</a>
+      </nav>
+      <div class="nav-search">
+        <input type="search" id="global-search" placeholder="搜论文 / 数据集 (/)" autocomplete="off" />
+        <div class="search-dropdown" id="search-dropdown" hidden></div>
+      </div>
+      <button class="nav-menu-btn" id="nav-menu-btn" aria-label="菜单">目录</button>
+    </div>
+  </header>
+
+  <main id="app-root" class="app-root" tabindex="-1">
+    <noscript>请启用 JavaScript 以浏览 ZSAD 开题速通手册。</noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>BUAA 软件工程硕士开题速通 · 零样本工业视觉异常检测 (ZSAD)</span>
+      <span id="footer-stats">118 篇文献 · 34 篇 ★ 精讲 · 11 个基准图鉴</span>
+    </div>
+  </footer>
+
+  <!-- 博客同款深色模糊 Lightbox -->
+  <dialog class="lb" id="lightbox" aria-label="图片放大查看">
+    <div class="lb-bar">
+      <span class="lb-count" id="lb-count">1 / 1</span>
+      <button class="lb-close" id="lb-close" aria-label="关闭 (Esc)">✕</button>
+    </div>
+    <button class="lb-nav lb-prev" id="lb-prev" aria-label="上一张">‹</button>
+    <div class="lb-stage" id="lb-stage">
+      <img class="lb-img" id="lb-img" alt="" />
+    </div>
+    <button class="lb-nav lb-next" id="lb-next" aria-label="下一张">›</button>
+    <div class="lb-cap" id="lb-cap"></div>
+  </dialog>
+
+  <script src="assets/gate.js"></script>
+</body>
+</html>
