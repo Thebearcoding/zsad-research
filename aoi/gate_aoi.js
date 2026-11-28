@@ -8,6 +8,8 @@
   const btn = document.getElementById("gate-submit");
   const remember = document.getElementById("gate-remember");
   const errEl = document.getElementById("gate-err");
+  let PAYLOAD = null;
+  let currentRoute = "guide.html";
 
   function b64ToBytes(b64) {
     const bin = atob(b64);
@@ -68,34 +70,105 @@
     return JSON.parse(await gunzipText(plainGz));
   }
 
-  function mountGuide(payload) {
-    const doc = new DOMParser().parseFromString(payload.guideHtml, "text/html");
-    document.title = doc.title || document.title;
+  function resolveVirtualPath(baseRoute, relHref) {
+    if (!relHref || relHref === "../") return null;
+    if (relHref === "guide.html" || relHref === "../guide.html") return "guide.html";
+    const baseDir = baseRoute.includes("/") ? baseRoute.slice(0, baseRoute.lastIndexOf("/") + 1) : "";
+    const parts = (baseDir + relHref).split("/");
+    const stack = [];
+    for (const seg of parts) {
+      if (!seg || seg === ".") continue;
+      if (seg === "..") stack.pop();
+      else stack.push(seg);
+    }
+    const norm = stack.join("/");
+    if (norm === "guide.html") return "guide.html";
+    if (norm === "papers" || norm === "papers/") return "papers/index.html";
+    if (PAYLOAD && PAYLOAD.papers && PAYLOAD.papers[norm]) return norm;
+    return null;
+  }
+
+  function renderVirtualPage(route) {
+    if (!PAYLOAD) return;
+    const htmlStr = route === "guide.html" ? PAYLOAD.guideHtml : (PAYLOAD.papers && PAYLOAD.papers[route]);
+    if (!htmlStr) return;
+    currentRoute = route;
+    const doc = new DOMParser().parseFromString(htmlStr, "text/html");
+    document.title = doc.title || "ZSAD 交互速通";
+    document.head.querySelectorAll("style[data-vp]").forEach((el) => el.remove());
     doc.head.querySelectorAll("style").forEach((st) => {
       const clone = document.createElement("style");
+      clone.dataset.vp = "1";
       clone.textContent = st.textContent;
       document.head.appendChild(clone);
     });
-    if (gate && gate.parentNode) gate.parentNode.removeChild(gate);
-    document.body.classList.remove("locked");
     const scripts = [];
     doc.body.querySelectorAll("script").forEach((s) => {
       scripts.push(s.textContent);
       s.parentNode.removeChild(s);
     });
     document.body.innerHTML = doc.body.innerHTML;
-    const iframe = document.getElementById("station");
-    if (iframe) {
-      iframe.removeAttribute("src");
-      iframe.srcdoc = payload.stationHtml;
+    if (route === "guide.html") {
+      const iframe = document.getElementById("station");
+      if (iframe) {
+        iframe.removeAttribute("src");
+        iframe.srcdoc = PAYLOAD.stationHtml;
+      }
+      const fullLink = document.getElementById("station-full");
+      if (fullLink) fullLink.setAttribute("href", "station.html");
     }
-    const fullLink = document.getElementById("station-full");
-    if (fullLink) fullLink.setAttribute("href", "station.html");
     scripts.forEach((code) => {
       const el = document.createElement("script");
       el.textContent = code;
       document.body.appendChild(el);
     });
+    window.scrollTo(0, 0);
+  }
+
+  function parseHashRoute() {
+    const h = location.hash || "";
+    if (h.startsWith("#/")) {
+      const r = h.slice(2).split("#")[0];
+      if (!r || r === "guide.html") return "guide.html";
+      if (r === "papers" || r === "papers/") return "papers/index.html";
+      if (PAYLOAD && PAYLOAD.papers && PAYLOAD.papers[r]) return r;
+      if (PAYLOAD && PAYLOAD.papers && PAYLOAD.papers["papers/" + r + ".html"]) return "papers/" + r + ".html";
+    }
+    return "guide.html";
+  }
+
+  function mountApp(payload) {
+    PAYLOAD = payload;
+    if (gate && gate.parentNode) gate.parentNode.removeChild(gate);
+    document.body.classList.remove("locked");
+
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest && e.target.closest("a[href]");
+      if (!a) return;
+      const raw = a.getAttribute("href");
+      if (!raw || a.target === "_blank" || /^(https?:|mailto:|javascript:)/i.test(raw)) return;
+      if (raw === "../") return; // allow returning to parent zsad-research site
+      if (raw.startsWith("#") && !raw.startsWith("#/")) {
+        e.preventDefault();
+        const target = document.getElementById(raw.slice(1));
+        if (target) target.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+      const vpath = raw.startsWith("#/") ? raw.slice(2) : resolveVirtualPath(currentRoute, raw);
+      if (vpath) {
+        e.preventDefault();
+        const nextHash = vpath === "guide.html" ? "#/" : "#/" + vpath;
+        if (location.hash !== nextHash) history.pushState(null, "", nextHash);
+        renderVirtualPage(vpath);
+      }
+    });
+
+    window.addEventListener("popstate", () => {
+      const r = parseHashRoute();
+      if (r !== currentRoute) renderVirtualPage(r);
+    });
+
+    renderVirtualPage(parseHashRoute());
   }
 
   function mountStation(payload) {
@@ -115,7 +188,7 @@
       const payload = await decryptVault(vault, pw);
       savePassword(pw, persist);
       if (mode === "station") mountStation(payload);
-      else mountGuide(payload);
+      else mountApp(payload);
     } catch {
       clearSaved();
       btn.disabled = false;
